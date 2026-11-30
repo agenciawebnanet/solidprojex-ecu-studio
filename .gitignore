@@ -1,0 +1,11 @@
+node_modules/
+.vercel/
+dist/
+web/app.js
+web/app.js.map
+*.bak
+*.bak.*
+*.tmp-*
+*.log.jsonl
+examples/*
+!examples/.gitkeep

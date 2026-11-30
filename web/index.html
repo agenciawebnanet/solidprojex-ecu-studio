@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0f12" />
+    <meta
+      name="description"
+      content="SolidProjex ECU Studio: editor offline de binários de ECU para carro e moto. Abra, edite mapas, valide checksum e baixe o tune. Tudo no navegador."
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="ECU Studio" />
+    <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icons/icon-180.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="stylesheet" href="./styles.css" />
+    <title>SolidProjex ECU Studio — editor offline de ECU</title>
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button
+            id="menuBtn"
+            class="icon-btn mobile-only"
+            type="button"
+            data-action="menu"
+            aria-label="Abrir painel da ECU"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+          </button>
+          <button class="brand" type="button" data-action="new" aria-label="Voltar ao início">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 32 32">
+                <defs>
+                  <linearGradient id="brand-gradient" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#54f0b4" />
+                    <stop offset="1" stop-color="#25b8d8" />
+                  </linearGradient>
+                </defs>
+                <rect width="32" height="32" rx="9" fill="url(#brand-gradient)" />
+                <path
+                  d="M7 20.5l3.6-8.2 3.8 9.6 3.7-12 6.3 10.6"
+                  fill="none"
+                  stroke="#07110d"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
+            <span class="brand-text">
+              <strong>SolidProjex</strong>
+              <small>ECU Studio</small>
+            </span>
+          </button>
+        </div>
+
+        <div class="topbar-center">
+          <span id="stateBadge" class="state-pill state-idle">Ocioso</span>
+          <span id="fileLabel" class="file-label">Nenhum binário carregado</span>
+          <span id="offlineBadge" class="offline-badge" hidden>Offline</span>
+        </div>
+
+        <div class="topbar-actions">
+          <button
+            id="installBtn"
+            class="btn btn-ghost btn-sm"
+            type="button"
+            data-action="install"
+            hidden
+          >
+            Instalar app
+          </button>
+          <button class="btn btn-ghost btn-sm" type="button" data-action="help">Ajuda</button>
+          <button class="btn btn-primary btn-sm" type="button" data-action="open">Abrir BIN</button>
+        </div>
+      </header>
+
+      <div class="app-body">
+        <div
+          id="sidebarBackdrop"
+          class="sidebar-backdrop"
+          hidden
+          data-action="close-sidebar"
+        ></div>
+        <aside id="sidebar" class="sidebar" aria-label="Painel da ECU"></aside>
+
+        <main class="main">
+          <section id="welcome" class="welcome"></section>
+
+          <section id="workspace" class="workspace" hidden>
+            <div id="mapHeader" class="map-header"></div>
+            <div id="mapContent" class="map-content"></div>
+
+            <section class="log-section">
+              <div class="log-head">
+                <div>
+                  <span class="eyebrow">Atividade</span>
+                  <h2>Log estruturado <span id="logCount" class="log-count">0</span></h2>
+                </div>
+                <div class="log-actions">
+                  <button class="btn btn-ghost btn-sm" type="button" data-action="export-log">
+                    Exportar JSONL
+                  </button>
+                  <button class="btn btn-ghost btn-sm" type="button" data-action="clear-log">
+                    Limpar
+                  </button>
+                </div>
+              </div>
+              <ol id="logList" class="log-list"></ol>
+            </section>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <div id="dropOverlay" class="drop-overlay" hidden>
+      <div class="drop-card">
+        <span class="drop-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3" />
+          </svg>
+        </span>
+        <strong>Solte o binário aqui</strong>
+        <span>O arquivo fica no seu dispositivo.</span>
+      </div>
+    </div>
+
+    <div id="toast" class="toast-stack" aria-live="polite" aria-atomic="false"></div>
+
+    <input
+      id="fileInput"
+      type="file"
+      accept=".bin,application/octet-stream"
+      hidden
+    />
+
+    <dialog id="demoDialog" class="dialog">
+      <div class="dialog-head">
+        <div>
+          <span class="eyebrow">Demos</span>
+          <h2>Escolha um binário sintético</h2>
+        </div>
+        <button
+          class="icon-btn"
+          type="button"
+          data-action="close-dialog"
+          data-dialog="demoDialog"
+          aria-label="Fechar"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </div>
+      <p class="muted">
+        Arquivos gerados pelo próprio editor para testar o fluxo completo. Não são calibrações OEM.
+      </p>
+      <div class="demo-grid dialog-demos">
+        <button class="demo-card demo-ok" type="button" data-action="demo-load" data-kind="car-a">
+          <span class="demo-tag">Carro</span>
+          <strong>Demo Car A</strong>
+          <p>Injeção 8×8, ignição e boost. Checksum sum16 funcional.</p>
+          <span class="demo-cta">Abrir demo →</span>
+        </button>
+        <button class="demo-card demo-warn" type="button" data-action="demo-load" data-kind="car-b">
+          <span class="demo-tag">Carro</span>
+          <strong>Demo Car B</strong>
+          <p>Mesmos mapas, sem checksum. Testa o bloqueio de download.</p>
+          <span class="demo-cta">Abrir demo →</span>
+        </button>
+        <button class="demo-card demo-ok" type="button" data-action="demo-load" data-kind="moto">
+          <span class="demo-tag">Moto</span>
+          <strong>Demo Moto</strong>
+          <p>Fuel 6×6, ignição e rev-limit. Fluxo completo de moto.</p>
+          <span class="demo-cta">Abrir demo →</span>
+        </button>
+      </div>
+      <p class="dialog-note">Dica: no celular, o editor funciona melhor em orientação paisagem.</p>
+    </dialog>
+
+    <dialog id="helpDialog" class="dialog">
+      <div class="dialog-head">
+        <div>
+          <span class="eyebrow">Ajuda</span>
+          <h2>Como usar o ECU Studio</h2>
+        </div>
+        <button
+          class="icon-btn"
+          type="button"
+          data-action="close-dialog"
+          data-dialog="helpDialog"
+          aria-label="Fechar"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </div>
+      <div class="help-grid">
+        <section>
+          <h3>Fluxo</h3>
+          <ol>
+            <li>Abra um <code>.bin</code> ou uma demo.</li>
+            <li>Confira a ECU identificada e o checksum.</li>
+            <li>Edite as células na aba Tabela.</li>
+            <li>Valide o checksum.</li>
+            <li>Baixe o tune e guarde o backup.</li>
+          </ol>
+        </section>
+        <section>
+          <h3>Atalhos</h3>
+          <ul>
+            <li><kbd>Enter</kbd> confirma a célula.</li>
+            <li><kbd>Esc</kbd> cancela a edição da célula.</li>
+            <li>Setas navegam entre células.</li>
+            <li><kbd>Ctrl</kbd> + <kbd>Z</kbd> desfaz a última edição.</li>
+          </ul>
+        </section>
+        <section>
+          <h3>Privacidade</h3>
+          <p>
+            O binário é lido com a API de arquivos do navegador e processado em memória.
+            Nenhum byte é enviado para servidor. Projetos recentes ficam no IndexedDB deste dispositivo.
+          </p>
+        </section>
+        <section>
+          <h3>Segurança</h3>
+          <p>
+            Drivers de demonstração são sintéticos. Para uma ECU real, use um driver verificado,
+            confira endereços e valide em bancada. Uma calibração errada pode danificar o veículo.
+          </p>
+        </section>
+      </div>
+      <div class="dialog-foot">
+        <button class="btn btn-primary" type="button" data-action="close-dialog" data-dialog="helpDialog">
+          Entendi
+        </button>
+      </div>
+    </dialog>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

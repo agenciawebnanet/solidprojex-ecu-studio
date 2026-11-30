@@ -1,0 +1,31 @@
+{
+  "name": "solidprojex-ecu-studio",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local-first ECU binary editor: identify, edit maps, validate checksum and download tunes in the browser. Includes a TypeScript core and CLI.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.6"
+  },
+  "scripts": {
+    "test": "node --test",
+    "test:watch": "node --test --watch",
+    "cli": "node src/cli.ts",
+    "demo": "node src/cli.ts demo examples/demo-car.bin",
+    "build:web": "esbuild src/web/main.ts --bundle --format=esm --target=es2022 --outfile=web/app.js --minify",
+    "dev:web": "esbuild src/web/main.ts --bundle --format=esm --target=es2022 --outfile=web/app.js --watch",
+    "serve:web": "node scripts/serve.mjs",
+    "start": "npm run build:web && npm run serve:web"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  },
+  "keywords": [
+    "ecu",
+    "remap",
+    "tuning",
+    "checksum",
+    "offline"
+  ],
+  "license": "MIT"
+}
