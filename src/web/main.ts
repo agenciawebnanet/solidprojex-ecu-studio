@@ -1179,6 +1179,13 @@ async function removeRecent(id: string): Promise<void> {
 }
 
 function startSession(name: string, bytes: Uint8Array): void {
+  if (
+    session.hasDirtyTables() &&
+    !window.confirm("Descartar as alterações não validadas e abrir outro binário?")
+  ) {
+    return;
+  }
+
   session.reset();
   undoStack = [];
   lastBundle = null;
@@ -1236,7 +1243,10 @@ async function handleFile(file: File): Promise<void> {
 }
 
 function resetSession(): void {
-  if (session.state === "EDITED" && !window.confirm("Descartar as alterações não validadas?")) {
+  if (
+    session.hasDirtyTables() &&
+    !window.confirm("Descartar as alterações não validadas?")
+  ) {
     return;
   }
   session.reset();
