@@ -18,6 +18,8 @@ Aplicativo estático/PWA em TypeScript puro, sem framework e sem backend:
 - **Fluxo seguro:** editar → validar checksum → baixar tune; o backup original fica sempre disponível. Driver sem algoritmo de checksum bloqueia o download.
 - **Demo integrada:** três binários sintéticos gerados no cliente (`Demo Car A`, `Demo Car B` e `Demo Moto`).
 
+![SolidProjex ECU Studio no desktop](docs/preview-desktop.jpg)
+
 ```bash
 npm run build:web   # gera web/app.js com esbuild
 npm run serve:web   # http://127.0.0.1:4173
