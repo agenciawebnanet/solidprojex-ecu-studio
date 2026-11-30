@@ -9,3 +9,5 @@ web/app.js.map
 *.log.jsonl
 examples/*
 !examples/.gitkeep
+
+.vercel
