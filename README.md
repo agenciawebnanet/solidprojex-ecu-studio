@@ -291,7 +291,7 @@ Nunca derive endereços ou valores de calibração automaticamente. O módulo n�
 - Undo/redo existe apenas na sessão web (memória); o CLI não mantém histórico.
 - Projetos recentes ficam no IndexedDB e podem ser apagados pelo usuário ou pelo navegador; não há sincronização entre dispositivos.
 - Não há importação de definições XDF ou A2L; os mapas vêm do driver.
-- O service worker usa cache versionado; após um deploy, a primeira recarga pode exibir a versão anterior até o novo cache assumir.
+- O service worker usa stale-while-revalidate: a versão em cache abre rápido e a próxima carga recebe a versão nova; a primeira visita após um deploy pode exibir a versão anterior.
 
 ## Referências e licenças
 
