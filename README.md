@@ -2,6 +2,9 @@
 
 Plataforma **local-first** para inspecionar e editar binários de ECU — carro e moto — no navegador, com o núcleo TypeScript também disponível como biblioteca e CLI. O fluxo lê um binário, identifica o driver, decodifica mapas, permite editar células, recalcula o checksum do driver, valida e baixa o tune com backup do original. Nenhum byte sai do dispositivo.
 
+**Produção:** [solidprojex-ecu-studio.vercel.app](https://solidprojex-ecu-studio.vercel.app)  
+**Código:** [github.com/agenciawebnanet/solidprojex-ecu-studio](https://github.com/agenciawebnanet/solidprojex-ecu-studio)
+
 > **Aviso:** os drivers incluídos são **sintéticos, de demonstração**. Não são definições OEM reais e não devem ser usados em um veículo. O formato e os endereços existem apenas para exercitar a arquitetura com segurança.
 
 ## Plataforma web
