@@ -5,7 +5,7 @@ Plataforma **local-first** para inspecionar e editar binários de ECU — carro 
 **Produção:** [solidprojex-ecu-studio.vercel.app](https://solidprojex-ecu-studio.vercel.app)  
 **Código:** [github.com/agenciawebnanet/solidprojex-ecu-studio](https://github.com/agenciawebnanet/solidprojex-ecu-studio)
 
-> **Aviso:** os drivers incluídos são **sintéticos, de demonstração**. Não são definições OEM reais e não devem ser usados em um veículo. O formato e os endereços existem apenas para exercitar a arquitetura com segurança.
+> **Aviso:** as demos são **sintéticas**. O driver Bosch Motronic M2.7 (Fiat Punto GT 1.4 Turbo) usa uma **definição comunitária** do TunerPro, não uma definição OEM. Confira endereços, checksum e o binário antes de gravar em uma ECU. Uma calibração errada pode danificar motor, câmbio ou ECU.
 
 ## Plataforma web
 
@@ -17,10 +17,12 @@ Aplicativo estático/PWA em TypeScript puro, sem framework e sem backend:
 - **Offline:** service worker cacheia o app depois da primeira visita.
 - **Fluxo seguro:** editar → validar checksum → baixar tune; o backup original fica sempre disponível. Driver sem algoritmo de checksum bloqueia o download.
 - **Demo integrada:** três binários sintéticos gerados no cliente (`Demo Car A`, `Demo Car B` e `Demo Moto`).
+- **M2.7 experimental:** identifica o binário real de 32 KiB do Fiat Punto GT 1.4 Turbo (Bosch 0 261 203 099) pelo marcador `0000000M2.7` e abre 12 mapas do XDF comunitário, com checksum `sum16` em `0x7EE5`. O checksum em branco (`FF FF`) do dump é recalculado na validação.
 
 ![SolidProjex ECU Studio no desktop](docs/preview-desktop.jpg)
 
 ```bash
+npm install        # instala o esbuild usado somente no build web
 npm run build:web   # gera web/app.js com esbuild
 npm run serve:web   # http://127.0.0.1:4173
 npm start           # build + servidor local
@@ -81,6 +83,8 @@ src/
     driver.ts        # contrato Driver (ECU, mapas, checksum)
     drivers/
       demo.ts        # drivers sintéticos de carro e moto
+      bosch-m27.ts   # driver real/experimental do Fiat Punto GT 1.4 Turbo
+      index.ts       # registro: driver real primeiro, depois as demos
     checksum/
       algorithms.ts  # sum8, sum16, sum32, crc32
       index.ts       # ChecksumSpec, compute/verify/apply
@@ -109,7 +113,7 @@ web/                 # index.html, styles.css, manifest, service worker, ícones
 scripts/
   serve.mjs          # servidor estático local
   make-icons.ps1     # geração dos ícones PNG do PWA
-tests/               # 50 testes com node:test
+tests/               # 58 testes com node:test
 ```
 
 ## Máquina de estados
@@ -251,11 +255,47 @@ Formato sintético (não é protocolo OEM):
 - Moto: arquivo de `0x300` bytes; mapas em `0x100`, `0x140`, `0x200`.
 - Checksum: `sum16` sobre o arquivo inteiro, exceto os dois bytes em `0x1c`.
 
+## Driver real: Bosch M2.7 (Fiat Punto GT)
+
+Driver `bosch-m27-fiat-punto-gt`, marcado como **experimental**. Identificação:
+
+- imagem de exatamente `0x8000` bytes (32 KiB);
+- marcador ASCII `0000000M2.7` na área de código, procurado entre `0x3E00` e `0x4000` (nos dumps conhecidos fica em `0x3EA4`/`0x3EA7`).
+
+Metadados exibidos: Fiat · Punto GT 1.4 Turbo · Bosch 0 261 203 099 · SW 1267358100.
+
+Mapas (`u8`, escala 1, offset 0), transcritos do XDF comunitário `FiatPunto_099.xdf`:
+
+| id | endereço | linhas × colunas |
+| --- | --- | --- |
+| `ignition-idle` | `0x6969` | 8 × 2 |
+| `ignition-wot` | `0x6994` | 16 × 7 |
+| `ignition-pt` | `0x6A28` | 16 × 16 |
+| `coil-dwell` | `0x6F6D` | 12 × 7 |
+| `fuel-idle` | `0x6B4C` | 8 × 4 |
+| `fuel-wot` | `0x6B93` | 16 × 7 |
+| `fuel-pt` | `0x6C27` | 16 × 16 |
+| `temp-enrichment` | `0x688E` | 6 × 1 |
+| `idle-neutral` | `0x7014` | 5 × 6 |
+| `idle-gear` | `0x7041` | 5 × 6 |
+| `unknown-6871` | `0x6871` | 5 × 1 |
+| `boost-possible` | `0x71B9` | 6 × 6 |
+
+Checksum:
+
+- algoritmo `sum16` (soma dos bytes em acumulador de 16 bits);
+- região `0x0000..0x7EE4`;
+- valor big-endian em `0x7EE5`;
+- conferido no dump de referência 099: soma `0x2DBA`, armazenado `0x2DBA`;
+- no dump do usuário (`1267358100`), o campo vem `FF FF` (em branco); ao editar e validar, o app grava a soma calculada (`0x05CD` no arquivo original, antes da edição).
+
+O XDF não é distribuído. Endereços e rótulos foram transcritos; a definição é de HakenTT/Revlimit (TunerPro) e não é OEM. Use em bancada e compare com um dump conhecido antes de gravar.
+
 ## Testes e critérios de aceite
 
 ```bash
 node --test
-# 50 testes, 0 falhas
+# 58 testes, 0 falhas
 ```
 
 | Critério | Teste |
@@ -271,11 +311,15 @@ node --test
 | Backup antes da escrita | `tests/bin.test.ts`, `tests/session.test.ts` |
 | Tabela ASCII e superfície SVG | `tests/ui.test.ts` |
 | Fluxo web completo (editar, validar, salvar, reabrir) | `tests/webSession.test.ts` |
+| Identificação do M2.7 pelo marcador em `0x3EA4`, com imagem completa | `tests/boschM27.test.ts` |
+| 12 mapas do M2.7 com endereços e dimensões do XDF | `tests/boschM27.test.ts` |
+| Checksum M2.7 em branco corrigido após edição | `tests/boschM27.test.ts` |
+| Round-trip de mapa M2.7 e reabertura do tune salvo | `tests/boschM27.test.ts` |
 
 ## Adicionando um driver real
 
 1. Obtenha um dump **legalmente**, com HW/SW confirmados, e registre a origem.
-2. Implemente `matches(signature)` com bytes mágicos verificados no header (não use apenas a extensão do arquivo).
+2. Implemente `matches(bytes)` com verificação de tamanho e bytes mágicos em offsets reais do dump (não confie na extensão do arquivo nem apenas nos 64 primeiros bytes).
 3. Declare cada mapa com `address`, `rows`, `cols`, `dtype`, `scale`, `offset`, `endian` e eixos (`axisX`/`axisY`).
 4. Declare `checksum` com algoritmo, região, offset, largura e endianness. Se não houver algoritmo conhecido, omita: o save será bloqueado.
 5. Adicione testes de round-trip, limites e checksum usando um dump de referência.
@@ -284,7 +328,7 @@ Nunca derive endereços ou valores de calibração automaticamente. O módulo n�
 
 ## Limitações atuais
 
-- Drivers incluídos são sintéticos; não há suporte validado a uma ECU OEM específica.
+- A única definição real é o Bosch M2.7 do Punto GT, marcada como experimental; ela vem de um XDF comunitário, não OEM. As demais são sintéticas.
 - Checksums implementados: `sum8`, `sum16`, `sum32` e `crc32`. ECUs reais podem exigir múltiplas regiões, checksums encadeados, RSA/assinatura, contadores ou correções proprietárias.
 - Não há descoberta automática de mapas: endereços e eixos precisam estar no driver.
 - Sem hardware, flasher, tempo real, dyno, sonda ou calibração automática.

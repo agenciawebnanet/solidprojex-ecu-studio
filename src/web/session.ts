@@ -5,7 +5,7 @@ import {
   type ChecksumSpec,
 } from "../ecu/checksum/index.ts";
 import type { Driver } from "../ecu/driver.ts";
-import { demoDrivers } from "../ecu/drivers/index.ts";
+import { registeredDrivers } from "../ecu/drivers/index.ts";
 import { matchDriver, toEcuId } from "../ecu/identity.ts";
 import { EcuError, isEcuError, type ErrorCode } from "../errors.ts";
 import { Logger, type LogEntry } from "../log/logger.ts";
@@ -88,7 +88,7 @@ export class WebSession {
   private readonly logger: Logger;
 
   constructor(options: WebSessionOptions = {}) {
-    this.drivers = options.drivers ?? demoDrivers;
+    this.drivers = options.drivers ?? registeredDrivers;
     this.logger = options.logger ?? new Logger(options.now ? { now: options.now } : {});
   }
 

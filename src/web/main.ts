@@ -380,6 +380,8 @@ function driverLabel(driverId: string | null): string {
       return "Demo Car B";
     case "demo-moto":
       return "Demo Moto";
+    case "bosch-m27-fiat-punto-gt":
+      return "Bosch M2.7 · Punto GT";
     default:
       return driverId ?? "RAW";
   }
@@ -516,8 +518,9 @@ function renderWelcome(): void {
 
     <section class="safety-note">
       <strong>Antes de usar em um veículo.</strong>
-      Os drivers incluídos são sintéticos. Uma ECU real exige driver verificado, endereços conferidos,
-      checksum correto e validação em bancada. Uma calibração errada pode danificar o motor ou a ECU.
+      As demos são sintéticas. O driver Bosch M2.7 usa a definição comunitária do TunerPro para a ECU 099,
+      não uma definição OEM: confira endereços e checksum antes de gravar. Uma calibração errada pode
+      danificar o motor ou a ECU.
     </section>
   `;
 }
@@ -543,6 +546,7 @@ function renderSidebar(): void {
 
   const state = session.state;
   const ecu = session.ecu;
+  const driver = session.driver;
   const status = session.checksumStatus();
   const dirty = new Set(session.dirtyMapIds());
   const maps = session.listMaps();
@@ -607,6 +611,7 @@ function renderSidebar(): void {
           <div><dt>Driver</dt><dd>${escapeHtml(ecu?.driverId ?? "RAW")}</dd></div>
           <div><dt>Tamanho</dt><dd>${formatBytes(file.size)}</dd></div>
         </dl>
+        ${driver?.notes ? `<p class="driver-note">${escapeHtml(driver.notes)}</p>` : ""}
       </section>
 
       <section class="card checksum-card">

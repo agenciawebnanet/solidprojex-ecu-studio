@@ -1,4 +1,4 @@
-const CACHE = "solidprojex-ecu-studio-v1";
+const CACHE = "solidprojex-ecu-studio-v2";
 const ASSETS = [
   "./",
   "./index.html",

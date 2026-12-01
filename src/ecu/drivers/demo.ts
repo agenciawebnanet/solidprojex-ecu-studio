@@ -142,8 +142,8 @@ export const demoDriverCarA: Driver = {
     hw: "DEMO-HW-01",
     sw: "DEMO-SW-1.0",
   },
-  matches(signature) {
-    return asciiAt(signature, 0, DEMO_MAGIC_CAR_A);
+  matches(bytes) {
+    return asciiAt(bytes, 0, DEMO_MAGIC_CAR_A);
   },
   maps: [demoInjectionMap, demoIgnitionMap, demoBoostMap],
   checksum: demoCarChecksum,
@@ -157,8 +157,8 @@ export const demoDriverCarB: Driver = {
     hw: "DEMO-HW-02",
     sw: "DEMO-SW-2.0",
   },
-  matches(signature) {
-    return asciiAt(signature, 0, DEMO_MAGIC_CAR_B);
+  matches(bytes) {
+    return asciiAt(bytes, 0, DEMO_MAGIC_CAR_B);
   },
   maps: [demoInjectionMap, demoIgnitionMap, demoBoostMap],
   // Deliberately no checksum: exercises UNSUPPORTED_CHECKSUM and blocked save.
@@ -172,8 +172,8 @@ export const demoDriverMoto: Driver = {
     hw: "DEMO-MHW-01",
     sw: "DEMO-MSW-1.0",
   },
-  matches(signature) {
-    return asciiAt(signature, 0, DEMO_MAGIC_MOTO);
+  matches(bytes) {
+    return asciiAt(bytes, 0, DEMO_MAGIC_MOTO);
   },
   maps: [demoMotoFuelMap, demoMotoIgnitionMap, demoMotoRevLimitMap],
   checksum: demoMotoChecksum,

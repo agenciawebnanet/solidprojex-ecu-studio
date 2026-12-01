@@ -446,6 +446,17 @@ svg {
   white-space: nowrap;
 }
 
+.driver-note {
+  margin: 14px 0 0;
+  padding: 10px 11px;
+  border: 1px solid rgba(255, 191, 90, 0.22);
+  border-radius: 10px;
+  background: rgba(255, 191, 90, 0.06);
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
 .tone-dot {
   display: inline-flex;
   align-items: center;

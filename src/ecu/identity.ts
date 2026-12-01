@@ -1,7 +1,11 @@
 import { unknownEcu, type ECUFile, type ECUID } from "../types.ts";
 import type { Driver } from "./driver.ts";
-import { demoDrivers } from "./drivers/index.ts";
+import { registeredDrivers } from "./drivers/index.ts";
 
+/**
+ * Legacy header slice length. Drivers now receive the complete binary, so
+ * this helper is only kept for callers that need a short signature preview.
+ */
 export const SIGNATURE_LENGTH = 64;
 
 export function extractSignature(bytes: Uint8Array, length = SIGNATURE_LENGTH): Uint8Array {
@@ -11,11 +15,10 @@ export function extractSignature(bytes: Uint8Array, length = SIGNATURE_LENGTH): 
 
 export function matchDriver(
   file: ECUFile,
-  drivers: readonly Driver[] = demoDrivers,
+  drivers: readonly Driver[] = registeredDrivers,
 ): Driver | null {
-  const signature = extractSignature(file.bytes);
   for (const driver of drivers) {
-    if (driver.matches(signature)) return driver;
+    if (driver.matches(file.bytes)) return driver;
   }
   return null;
 }
@@ -27,7 +30,7 @@ export function toEcuId(driver: Driver | null): ECUID {
 
 export async function identify(
   file: ECUFile,
-  drivers: readonly Driver[] = demoDrivers,
+  drivers: readonly Driver[] = registeredDrivers,
 ): Promise<ECUID> {
   return toEcuId(matchDriver(file, drivers));
 }

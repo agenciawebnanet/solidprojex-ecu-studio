@@ -70,6 +70,16 @@ Dados consultados na API do GitHub em **2026-11-30**.
 
 **Uso recomendado:** referência para semântica de `XDFCHECKSUM` e validação na exportação. Reimplementar.
 
+## Proveniência do driver Bosch M2.7
+
+- **Definição:** `FiatPunto_099.xdf` (HakenTT / Revlimit), TunerPro, ECU `0 261 203 099`.
+- **Origem:** [tunerpro.net/download/bindefs/Fiat](http://www.tunerpro.net/download/bindefs/Fiat/).
+- **Uso:** endereços, dimensões e rótulos de eixo foram transcritos manualmente para `src/ecu/drivers/bosch-m27.ts`.
+- **Distribuição:** o XDF não é incluído no repositório nem no site.
+- **Checksum:** `XDFCHECKSUM` com `DataStart = 0x0000`, `DataEnd = 0x7EE4`, `StoreAddr = 0x7EE5`, `CalcMethod = 0` (soma de bytes em 16 bits, BE). Confirmado em um dump 099 de referência: soma `0x2DBA` = valor armazenado.
+- **Binários reais:** usados apenas para análise local; não são distribuídos. Os testes usam uma fixture sintética de 32 KiB (`tests/helpers/m27.ts`).
+- **Limite:** a definição é comunitária, não OEM; endereços podem não valer para outras versões/ECUs M2.7.
+
 ## Regras de licenciamento
 
 1. **MIT → MIT:** pode copiar, modificar e distribuir, mantendo o aviso de copyright e a licença original. Registrar em `THIRD_PARTY_NOTICES.md`.
