@@ -295,6 +295,15 @@ function setupInstall(): void {
 function registerServiceWorker(): void {
   if (!("serviceWorker" in navigator) || !location.protocol.startsWith("http")) return;
   window.addEventListener("load", () => {
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    let reloading = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      // A new build took over. Reload once so the page runs the fresh app.js
+      // instead of the bundle cached by the previous service worker.
+      if (!hadController || reloading) return;
+      reloading = true;
+      location.reload();
+    });
     navigator.serviceWorker.register("./sw.js").catch(() => {
       // Offline support is optional; the editor keeps working without it.
     });

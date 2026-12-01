@@ -1,9 +1,9 @@
-const CACHE = "solidprojex-ecu-studio-v2";
+const CACHE = "solidprojex-ecu-studio-v3";
 const ASSETS = [
   "./",
   "./index.html",
-  "./styles.css",
-  "./app.js",
+  "./styles.css?v=3",
+  "./app.js?v=3",
   "./manifest.webmanifest",
   "./icons/icon.svg",
   "./icons/icon-192.png",
@@ -45,6 +45,24 @@ self.addEventListener("fetch", (event) => {
           return response;
         })
         .catch(() => caches.match("./index.html").then((cached) => cached || caches.match("./"))),
+    );
+    return;
+  }
+
+  if (url.pathname.endsWith("/app.js") || url.pathname.endsWith("/styles.css")) {
+    // The app shell changes on every deploy: prefer the network so an old
+    // service worker never keeps running a previous build, and fall back to
+    // the cached copy when offline.
+    event.respondWith(
+      fetch(event.request)
+        .then((response) => {
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE).then((cache) => cache.put(event.request, copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match(event.request)),
     );
     return;
   }
